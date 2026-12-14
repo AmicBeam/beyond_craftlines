@@ -10,7 +10,7 @@
 | 26.2 NeoForge | `versions/26.2` | 暂无 | 25 |
 | 26.3 NeoForge | `versions/26.3` | 暂无 | 25 |
 
-BD 0.7 产物有严格的 `<0.8` 上限；BD 0.8 产物最低 0.8.8，上限 `<0.9`。同一实例安装一个匹配的产物。0.8 使用 CompixelUI 页面扩展，不加载旧网络 GUI Mixin；供给器覆盖新版 admission 插入重载，客户端同步使用新版接口。Forge 构建共用 `gradle/forge-build.gradle`；Forge 0.8 的供给器保留 Forge capability/NBT 实现并补充客户端同步。其开发编译使用共同 API 基线 Forge 47.1.33，实际运行必须符合 BD 0.8 的 Forge 47.2.18 下限；如需开发启动，添加 `-Pforge_version=47.2.18` 或更高版本。
+BD 0.7 产物有严格的 `<0.8` 上限；BD 0.8 产物最低 0.8.11，上限 `<0.9`。同一实例安装一个匹配的产物。0.8 使用 CompixelUI 0.2 页面扩展，不加载旧网络 GUI Mixin；供给器覆盖新版 admission 插入重载，客户端同步使用新版接口。Forge 构建共用 `gradle/forge-build.gradle`；Forge 0.8 的供给器保留 Forge capability/NBT 实现并补充客户端同步。其开发编译使用共同 API 基线 Forge 47.1.33，实际运行必须符合 BD 0.8 的 Forge 47.2.18 下限；如需开发启动，添加 `-Pforge_version=47.2.18` 或更高版本。
 
 ## 烟花执行边界
 

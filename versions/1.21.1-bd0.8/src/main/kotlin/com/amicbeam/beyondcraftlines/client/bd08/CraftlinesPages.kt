@@ -28,30 +28,30 @@ object CraftlinesPages {
         )
     }
 
-    data class Labels(val orders: String, val dashboards: String)
-    enum class Action { ORDERS, DASHBOARDS }
-
-    private object StatusPage : BdPage<DimensionsNetMenu, Labels, Action> {
+    private object StatusPage : BdPage<DimensionsNetMenu> {
         override val icon = BdIcons.Crafting
         override fun title(context: BdPageContext<DimensionsNetMenu>) = Component.translatable("itemGroup.beyond_craftlines")
-        override fun snapshot(context: BdPageContext<DimensionsNetMenu>) = Labels(
-            Component.translatable("tooltip.beyond_craftlines.open_crafting_status").string,
-            Component.translatable("tooltip.beyond_craftlines.open_dashboard_status").string,
-        )
-        override fun handle(context: BdPageContext<DimensionsNetMenu>, action: Action) {
-            // Keep the network menu open until the server validates it and opens the requested menu.
-            when (action) {
-                Action.ORDERS -> PacketDistributor.sendToServer(OpenOrderStatusMenuPayload())
-                Action.DASHBOARDS -> PacketDistributor.sendToServer(OpenDashboardStatusMenuPayload())
-            }
-        }
+
         @Composable
-        override fun ColumnScope.Content(state: Labels, scope: BdPageScope<Action>) {
-            BdChip({ scope.send(Action.ORDERS) }, enabled = scope.shown) {
-                OreText(state.orders, color = Bd.colors[BdColors.text])
+        override fun ColumnScope.Content(context: BdPageContext<DimensionsNetMenu>, scope: BdPageScope) {
+            // The server validates the open network menu before switching to the status menu.
+            BdChip(
+                { scope.gameThread.post { PacketDistributor.sendToServer(OpenOrderStatusMenuPayload()) } },
+                enabled = scope.shown,
+            ) {
+                OreText(
+                    Component.translatable("tooltip.beyond_craftlines.open_crafting_status").string,
+                    color = Bd.colors[BdColors.text],
+                )
             }
-            BdChip({ scope.send(Action.DASHBOARDS) }, enabled = scope.shown) {
-                OreText(state.dashboards, color = Bd.colors[BdColors.text])
+            BdChip(
+                { scope.gameThread.post { PacketDistributor.sendToServer(OpenDashboardStatusMenuPayload()) } },
+                enabled = scope.shown,
+            ) {
+                OreText(
+                    Component.translatable("tooltip.beyond_craftlines.open_dashboard_status").string,
+                    color = Bd.colors[BdColors.text],
+                )
             }
         }
     }

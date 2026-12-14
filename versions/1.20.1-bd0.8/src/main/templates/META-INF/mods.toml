@@ -27,7 +27,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="beyonddimensions"
 mandatory=true
-versionRange="[0.8.8,0.9)"
+versionRange="[${beyond_dimensions_version},0.9)"
 ordering="AFTER"
 side="BOTH"
 

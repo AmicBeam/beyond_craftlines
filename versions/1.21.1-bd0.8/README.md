@@ -1,12 +1,11 @@
 # Minecraft 1.21.1 — Beyond Dimensions 0.8 专用构建
 
-模组 ID 仍为 `beyond_craftlines`，模组版本仍为 `0.7.2`。成品名为
-`beyond_craftlines-0.7.2+1.21.1-for-bd0.8.jar`，仅支持本体 `[0.8.8,0.9)`。
+模组 ID 仍为 `beyond_craftlines`，模组版本仍为 `0.7.4`。成品名为
+`beyond_craftlines-0.7.4+1.21.1-for-bd0.8.jar`，仅支持本体 `[0.8.11,0.9)`。
 用此 jar 替换普通 1.21.1 版本，不要同时安装两个 Craftlines jar。
 
-前置：Minecraft 1.21.1、NeoForge、本体 0.8.8 或以上（低于 0.9）、JEI、CompixelUI 0.1.18 或以上。
-Kotlin 使用两种安装方式之一：普通 CompixelUI + Kotlin for Forge，或自带 Kotlin 的
-CompixelUI `-with-kotlin` 版；不要同时安装 `-with-kotlin` 与 Kotlin for Forge。
+前置：Minecraft 1.21.1、NeoForge、本体 0.8.11 或以上（低于 0.9）、JEI、CompixelUI `[0.2.0,0.3)`。
+同时安装兼容的 Kotlin 运行时模组，例如适用于 1.21.1 NeoForge 的 Kotlin for Forge 5.12.0。
 
 ## 适配内容
 
@@ -21,8 +20,7 @@ CompixelUI `-with-kotlin` 版；不要同时安装 `-with-kotlin` 与 Kotlin for
 ## 构建
 
 使用 JDK 21，在本目录执行 `../../gradlew --no-daemon build`，输出在本目录 `build/libs`。
-Gradle 从官方 wintercogs Maven 解析本体和 CompixelUI。开发运行使用 CompixelUI 内置的 Kotlin，
-不再额外加载 Kotlin for Forge。
+Gradle 从官方 wintercogs Maven 解析本体和 CompixelUI。开发运行使用 Kotlin for Forge。
 
 本目录通过生成源码目录复用根目录实现，本目录的同名 Java 文件覆盖共享源码；
 资源也独立生成。根目录普通 1.21.1、1.20.1、26.1.2、26.2 和 26.3 的构建配置与源码保持原样。

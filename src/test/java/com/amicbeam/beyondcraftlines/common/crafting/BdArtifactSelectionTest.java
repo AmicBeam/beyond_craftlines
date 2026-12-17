@@ -19,7 +19,7 @@ final class BdArtifactSelectionTest
         var dependency = Pattern.compile("modId=\\\"beyonddimensions\\\".*?versionRange=\\\"([^\\\"]+)\\\"", Pattern.DOTALL).matcher(metadata);
         assertTrue(dependency.find());
         boolean modern = metadata.contains("(for BD 0.8)");
-        assertEquals(modern ? "[0.8.8,0.9)" : ",0.8)",
+        assertEquals(modern ? "[0.8.11,0.9)" : ",0.8)",
                 modern ? dependency.group(1) : dependency.group(1).substring(dependency.group(1).indexOf(',')));
         assertEquals(!modern, hasOwnResource("com/amicbeam/beyondcraftlines/mixin/bd/DimensionsNetGuiMixin.class"));
         assertEquals(modern, hasOwnResource("com/amicbeam/beyondcraftlines/client/bd08/CraftlinesPages.class"));

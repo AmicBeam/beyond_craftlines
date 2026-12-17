@@ -227,6 +227,7 @@ legacyForge {
 
 repositories {
     if (bd08) {
+        google { content { includeGroupByRegex 'androidx\\..*' } }
         exclusiveContent {
             forRepository { maven { url = providers.systemProperty('craftlines.dependencyMirror').getOrElse('https://maven.wintercogs.com/releases') } }
             filter { includeGroup 'com.wintercogs.beyonddimensions'; includeGroup 'dev.compixel' }
@@ -252,7 +253,8 @@ def extractPinyin = bd08 ? tasks.register('extractPinyin', Copy) {
 dependencies {
     if (bd08) {
         implementation("com.wintercogs.beyonddimensions:beyonddimensions-${minecraft_version}-forge:${beyond_dimensions_version}") { transitive = false }
-        implementation "dev.compixel:compixel-forge-${minecraft_version}-with-kotlin:${compixel_version}"
+        implementation "dev.compixel:compixel-forge-${minecraft_version}:${compixel_version}"
+        runtimeOnly "maven.modrinth:kotlin-for-forge:${kff_version}"
         additionalRuntimeClasspath files(layout.buildDirectory.file('generated/runtimeLibraries/tinypinyin-2.0.3.jar')).builtBy(extractPinyin)
     } else implementation "maven.modrinth:beyonddimensions:${beyond_dimensions_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"

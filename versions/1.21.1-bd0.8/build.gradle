@@ -57,6 +57,7 @@ neoForge {
 }
 
 repositories {
+    google { content { includeGroupByRegex 'androidx\\..*' } }
     exclusiveContent {
         forRepository {
             maven { name = 'Wintercogs'; url = providers.systemProperty('craftlines.dependencyMirror').getOrElse('https://maven.wintercogs.com/releases') }
@@ -91,8 +92,8 @@ def extractPinyin = tasks.register('extractPinyin', Copy) {
 
 dependencies {
     implementation("com.wintercogs.beyonddimensions:beyonddimensions-${minecraft_version}-neoforge:${beyond_dimensions_version}") { transitive = false }
-    // A single Kotlin provider in development, matching the standalone player installation.
-    implementation "dev.compixel:compixel-neoforge-${minecraft_version}-with-kotlin:${compixel_version}"
+    implementation "dev.compixel:compixel-neoforge-${minecraft_version}:${compixel_version}"
+    runtimeOnly "maven.modrinth:kotlin-for-forge:${kff_version}"
     additionalRuntimeClasspath files(layout.buildDirectory.file('generated/runtimeLibraries/tinypinyin-2.0.3.jar')).builtBy(extractPinyin)
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"

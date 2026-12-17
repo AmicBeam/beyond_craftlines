@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -48,8 +49,19 @@ public final class CraftlineDashboardBlock extends NetedBlock implements EntityB
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
     { builder.add(FACING); }
 
-    @Override public BlockState getStateForPlacement(BlockPlaceContext context)
-    { return defaultBlockState().setValue(FACING, context.getClickedFace()); }
+    @Override public @Nullable BlockState getStateForPlacement(BlockPlaceContext context)
+    {
+        BlockState state = defaultBlockState().setValue(FACING, context.getClickedFace());
+        if (!state.canSurvive(context.getLevel(), context.getClickedPos()))
+        {
+            // Notify only the placing player on the server; survival checks remain side-effect free.
+            if (context.getPlayer() instanceof ServerPlayer player)
+                player.displayClientMessage(Component.translatable(
+                        "message.beyond_craftlines.dashboard.invalid_support"), true);
+            return null;
+        }
+        return state;
+    }
 
     public static Direction supportSide(BlockState state) { return state.getValue(FACING); }
     public static BlockPos supportPos(BlockPos position, BlockState state)
@@ -59,7 +71,15 @@ public final class CraftlineDashboardBlock extends NetedBlock implements EntityB
     {
         Direction facing = supportSide(state);
         BlockPos support = supportPos(position, state);
-        return level.getBlockState(support).isFaceSturdy(level, support, facing);
+        return canAttachTo(level, support, facing);
+    }
+
+    /** Vanilla inventories such as chests need not expose a full sturdy face. */
+    static boolean canAttachTo(LevelReader level, BlockPos support, Direction facing)
+    {
+        BlockState supportState = level.getBlockState(support);
+        return supportState.isFaceSturdy(level, support, facing)
+                || !supportState.isAir() && level.getBlockEntity(support) instanceof Container;
     }
 
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position,

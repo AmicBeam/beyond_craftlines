@@ -26,7 +26,7 @@ final class Bd08ForgeLinkageTest
         try (var stream = getClass().getResourceAsStream("/META-INF/mods.toml"))
         {
             String metadata = new String(java.util.Objects.requireNonNull(stream).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            assertTrue(metadata.contains("[0.8.8,0.9)"));
+            assertTrue(metadata.contains("[0.8.11,0.9)"));
             assertFalse(metadata.contains("[0.7.30,0.8)"));
         }
     }

@@ -1,0 +1,15 @@
+plugins {
+    id 'java-library'
+    id 'org.jetbrains.kotlin.jvm' version '2.4.10'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10'
+    id 'net.neoforged.moddev' version '2.0.116'
+}
+
+ext.bdFamily = '0.9'
+ext.bdUpper = '0.10'
+apply from: '../../gradle/neoforge-bd-pages.gradle'
+
+// Compixel 0.3 leaves Kotlin to the host. Kotlin for Forge supplies it in game.
+dependencies {
+    compileOnly 'org.jetbrains.kotlin:kotlin-stdlib:2.4.10'
+}

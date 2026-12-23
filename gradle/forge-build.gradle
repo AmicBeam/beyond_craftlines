@@ -1,4 +1,4 @@
-def bd08 = project.findProperty('bd08Compat') == true
+def bdPages = project.hasProperty('bdFamily')
 def forgeSourceLine = { line -> line
             .replace('stack.getCapability((net.neoforged.neoforge.capabilities.ItemCapability) entry.getValue())', 'stack.getCapability((net.minecraftforge.common.capabilities.Capability) entry.getValue()).resolve().orElse(null)')
             .replace('stack.getComponentChanges()', 'stack.getNbt()')
@@ -137,14 +137,14 @@ def forgeSourceLine = { line -> line
                     '                ? new ProvisionerMaterialModel(model) : model);')
     }
 
-version = "${mod_version}+${minecraft_version}-for-bd${bd08 ? '0.8' : '0.7'}"
+version = "${mod_version}+${minecraft_version}-for-bd${bdPages ? bdFamily : '0.7'}"
 group = mod_group_id
 base { archivesName = mod_id }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 def prepareVersionSources = tasks.register('prepareVersionSources', Sync) {
     from '../../src/main/java'
-    if (bd08) {
+    if (bdPages) {
         exclude 'com/amicbeam/beyondcraftlines/client/CraftlinesClientEvents.java'
         exclude 'com/amicbeam/beyondcraftlines/common/runtime/ProvisionerStorage.java'
         exclude 'com/amicbeam/beyondcraftlines/common/runtime/CraftlineDashboardBlockEntity.java'
@@ -173,7 +173,7 @@ def prepareVersionSources = tasks.register('prepareVersionSources', Sync) {
     into layout.buildDirectory.dir('generated/versionSources/main/java')
     filteringCharset = 'UTF-8'
     filter forgeSourceLine
-    if (bd08) filter { line -> line.replace('DimensionsNet.getNetFromPlayer(', 'DimensionsNet.getPrimaryNetFromPlayer(') }
+    if (bdPages) filter { line -> line.replace('DimensionsNet.getNetFromPlayer(', 'DimensionsNet.getPrimaryNetFromPlayer(') }
 }
 tasks.named('prepareVersionSources') {
     outputs.upToDateWhen { false }
@@ -181,7 +181,7 @@ tasks.named('prepareVersionSources') {
 sourceSets.main.java.srcDir prepareVersionSources
 def prepareVersionResources = tasks.register('prepareVersionResources', Sync) {
     from '../../src/main/resources'
-    if (bd08) exclude 'beyond_craftlines.mixins.json'
+    if (bdPages) exclude 'beyond_craftlines.mixins.json'
     into layout.buildDirectory.dir('generated/versionResources/main')
     filteringCharset = 'UTF-8'
     eachFile { details ->
@@ -226,7 +226,7 @@ legacyForge {
 }
 
 repositories {
-    if (bd08) {
+    if (bdPages) {
         google { content { includeGroupByRegex 'androidx\\..*' } }
         exclusiveContent {
             forRepository { maven { url = providers.systemProperty('craftlines.dependencyMirror').getOrElse('https://maven.wintercogs.com/releases') } }
@@ -240,7 +240,7 @@ repositories {
 }
 
 // Release BD embeds pinyin, but Gradle development launches need the nested library separately.
-def extractPinyin = bd08 ? tasks.register('extractPinyin', Copy) {
+def extractPinyin = bdPages ? tasks.register('extractPinyin', Copy) {
     from { zipTree(configurations.compileClasspath.find {
         it.name == "beyonddimensions-${minecraft_version}-forge-${beyond_dimensions_version}.jar"
     }) }
@@ -251,7 +251,7 @@ def extractPinyin = bd08 ? tasks.register('extractPinyin', Copy) {
 } : null
 
 dependencies {
-    if (bd08) {
+    if (bdPages) {
         implementation("com.wintercogs.beyonddimensions:beyonddimensions-${minecraft_version}-forge:${beyond_dimensions_version}") { transitive = false }
         implementation "dev.compixel:compixel-forge-${minecraft_version}:${compixel_version}"
         runtimeOnly "maven.modrinth:kotlin-for-forge:${kff_version}"
@@ -279,9 +279,10 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_authors: mod_authors, mod_description: mod_description,
             beyond_dimensions_version: beyond_dimensions_version, jei_version: jei_version,
             guideme_version: guideme_version]
+    if (bdPages) replaceProperties.bdUpper = bdUpper
     inputs.properties replaceProperties
     filteringCharset = 'UTF-8'
-    from 'src/main/templates'
+    from(bdPages ? '../1.20.1-bd0.8/src/main/templates' : 'src/main/templates')
     expand replaceProperties
     into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
@@ -304,30 +305,31 @@ tasks.named('test', Test) { useJUnitPlatform() }
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
 
-if (bd08) {
+if (bdPages) {
+    sourceSets.main.resources.srcDir '../1.20.1-bd0.8/src/main/resources'
     def forgeOverrides = tasks.register('prepareForgeOverrides', Sync) {
         from '../1.20.1/src/main/java'
         exclude 'com/amicbeam/beyondcraftlines/common/runtime/CraftlineProvisionerBlockEntity.java'
         into layout.buildDirectory.dir('generated/forgeOverrides')
     }
-    def bd08Overrides = tasks.register('prepareBd08Overrides', Sync) {
+    def bdPagesOverrides = tasks.register('prepareBdPagesOverrides', Sync) {
         from '../1.21.1-bd0.8/src/main/java'
         exclude 'com/amicbeam/beyondcraftlines/common/runtime/CraftlineProvisionerBlockEntity.java'
-        into layout.buildDirectory.dir('generated/bd08Overrides')
+        into layout.buildDirectory.dir('generated/bdPagesOverrides')
         filteringCharset = 'UTF-8'
         filter forgeSourceLine
     }
-    sourceSets.main.java.setSrcDirs(['src/main/java', prepareVersionSources, forgeOverrides, bd08Overrides])
-    def bd08Kotlin = tasks.register('prepareBd08Kotlin', Sync) {
-        from '../1.21.1-bd0.8/src/main/kotlin'
-        into layout.buildDirectory.dir('generated/bd08Kotlin')
+    sourceSets.main.java.setSrcDirs(['../1.20.1-bd0.8/src/main/java', prepareVersionSources, forgeOverrides, bdPagesOverrides])
+    def bdPagesKotlin = tasks.register('prepareBdPagesKotlin', Sync) {
+        from "../1.21.1-bd${bdFamily}/src/main/kotlin"
+        into layout.buildDirectory.dir('generated/bdPagesKotlin')
         filteringCharset = 'UTF-8'
         filter { line -> line.replace('ResourceLocation.fromNamespaceAndPath(', 'ResourceLocation(')
                 .replace('import net.neoforged.neoforge.network.PacketDistributor', 'import com.amicbeam.beyondcraftlines.common.network.CraftlinesNetwork')
                 .replace('PacketDistributor.sendToServer(', 'CraftlinesNetwork.sendToServer(') }
     }
     kotlin.jvmToolchain(17)
-    kotlin.sourceSets.main.kotlin.srcDir bd08Kotlin
+    kotlin.sourceSets.main.kotlin.srcDir bdPagesKotlin
     sourceSets.main.resources.srcDir '../1.20.1/src/main/resources'
     sourceSets.test.java.srcDir '../1.20.1/src/test/java'
     sourceSets.test.resources.srcDir '../1.20.1/src/test/resources'

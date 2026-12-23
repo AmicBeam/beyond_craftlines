@@ -5,5 +5,6 @@ plugins {
     id 'net.neoforged.moddev.legacyforge' version '2.0.91'
 }
 
-ext.bd08Compat = true
+ext.bdFamily = '0.8'
+ext.bdUpper = '0.9'
 apply from: '../../gradle/forge-build.gradle'
